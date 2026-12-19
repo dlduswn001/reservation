@@ -640,11 +640,11 @@ export default function RegularPage() {
               <div className="noticeGrid">
                 <div className="noticeItem">
                   <span className="noticeIcon">예약</span>
-                  <p><strong>12월 1일 수업부터 2시간 전까지</strong> 신청 가능합니다. (11월 수업은 3시간 전)</p>
+                  <p><strong>수업 시작 2시간 전까지</strong> 신청 가능합니다.</p>
                 </div>
                 <div className="noticeItem">
                   <span className="noticeIcon">취소</span>
-                  <p><strong>12월 1일 수업부터 6시간 전까지</strong> 무료 취소가 가능하며, 이후에도 취소할 수 있지만 수강권은 반환되지 않습니다. (11월 수업은 3시간 전)</p>
+                  <p><strong>수업 시작 6시간 전까지</strong> 무료 취소가 가능하며, 이후에도 취소할 수 있지만 수강권은 반환되지 않습니다.</p>
                 </div>
                 <div className="noticeItem">
                   <span className="noticeIcon">기간</span>
@@ -653,7 +653,7 @@ export default function RegularPage() {
                 {studentLessonMinutes !== 120 && (
                 <div className="noticeItem">
                   <span className="noticeIcon">60·90분</span>
-                  <p><strong>서평생활·독서생활(12월부터 60분)과 프리 라이팅 클럽</strong>은 60분 수강권 <strong>1회</strong>, 90분 수강권 <strong>0.5회</strong>가 차감됩니다. (11월까지 45분 수강권)</p>
+                  <p><strong>서평생활·독서생활(60분)과 프리 라이팅 클럽</strong>은 60분 수강권 <strong>1회</strong>, 90분 수강권 <strong>0.5회</strong>가 차감됩니다.</p>
                 </div>
                 )}
                 {studentLessonMinutes === 120 && (

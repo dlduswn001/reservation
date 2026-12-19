@@ -140,10 +140,11 @@ export function isOctoberTimetableDate(startAt: string) {
   return dateKeyInKst(new Date(startAt)) >= OCTOBER_TIMETABLE_START_DATE_KEY;
 }
 
-// Preserve the booked 14:40 lessons and their adjacent timetable on these two Saturdays.
+// The two existing lifestyle slots stay at 16:30. Regular starts move independently.
 export function saturdayTime(dateKey: string, time: string) {
-  if (dateKey < "2027-01-02" || ["2027-01-09","2027-01-30"].includes(dateKey)) return time;
-  return time === "14:40" ? "14:10" : time === "16:30" ? "16:00" : time === "17:30" ? "17:00" : time;
+  if (dateKey < "2027-01-02") return time;
+  if (time === "16:30" && ["2027-01-09","2027-01-30"].includes(dateKey)) return time;
+  return time === "14:40" ? "14:10" : time === "16:30" ? "16:00" : time;
 }
 
 function weekendMatch(startAt: string, weekday: string, time: string, choices: string[]) {
@@ -161,13 +162,11 @@ export function isLifestyleLessonSlot(startAt: string) {
   return false;
 }
 
-/** December 2026 Saturday-only extra regular class, 17:30-19:00 for 90-minute passes.
- * A 45-minute pass may use the same start with its normal 45-minute duration.
- * Not a 120-minute self-booking slot. */
+/** Saturday evening regular classes from December 2026 onward. */
 export function isDecemberSaturday1730(startAt:string) {
   const day=dateKeyInKst(new Date(startAt));
   const {weekday,hour,minute}=kstDateTimeParts(startAt);
-  return day>="2026-12-01" && day<="2026-12-31"
+  return day>="2026-12-01"
     && weekday==="Sat" && hour===17 && minute===30;
 }
 
@@ -651,7 +650,7 @@ export function buildTimetableSlots(startDateKey: string, weeks: number) {
             time: weekday === 6 ? saturdayTime(dateKey, time) : time,
             minutes: WEEKEND_LIFESTYLE_START_TIMES.includes(time) ? shortMinutes : DEFAULT_LESSON_MINUTES,
           })),
-          ...(weekday === 0 && dateKey >= "2026-12-01"
+          ...(dateKey >= "2026-12-01"
             ? [{ time: "17:30", minutes: DEFAULT_LESSON_MINUTES }]
             : []),
         ];
