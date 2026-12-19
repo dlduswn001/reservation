@@ -369,7 +369,7 @@ export async function GET(request: Request) {
           start_at: slot.start_at,
           end_at: lessonEndIso(slot.start_at, slotLessonMinutes),
           lesson_minutes: slotLessonMinutes,
-          break_minutes: isLifestyle || extendedSelfBookingAllowed ? 0 : 30,
+          break_minutes: isDecemberShortLesson(slot.start_at) || isLifestyle || extendedSelfBookingAllowed ? 0 : 30,
           credit_cost: creditFor(slot.start_at),
           is_lifestyle: isLifestyle,
           rule_label: isLifestyle

@@ -286,11 +286,12 @@ export function regularLessonRule(startAt: string, lessonMinutes: unknown = DEFA
 
   const normalizedLessonMinutes = Number(lessonMinutes) === 45 && isDecemberShortLesson(startAt) ? 60 : normalizeLessonDurationMinutes(lessonMinutes);
   const isLifestyleMinutes = [45,60].includes(normalizedLessonMinutes);
+  const breakMinutes = isLifestyleMinutes || isDecemberShortLesson(startAt) ? 0 : BREAK_MINUTES;
   return {
     lessonMinutes: normalizedLessonMinutes,
-    breakMinutes: isLifestyleMinutes ? 0 : BREAK_MINUTES,
-    blockMinutes: normalizedLessonMinutes + (isLifestyleMinutes ? 0 : BREAK_MINUTES),
-    label: isLifestyleMinutes ? `${normalizedLessonMinutes}분 수업` : `${normalizedLessonMinutes}분 수업 + 30분 휴식`,
+    breakMinutes,
+    blockMinutes: normalizedLessonMinutes + breakMinutes,
+    label: breakMinutes === 0 ? `${normalizedLessonMinutes}분 수업` : `${normalizedLessonMinutes}분 수업 + 30분 휴식`,
     policyLabel: isLifestyleMinutes ? "2026년 10월부터 생활수업 규칙" : "2026년 7월 1일부터 새 규칙",
   };
 }
@@ -393,6 +394,8 @@ export function isAdjustmentSlotTime(startAt: string) {
 }
 
 export function requiredBreakBetweenRegularLessons(earlierStartAt: string, laterStartAt: string) {
+  // Allow adjacent classes on every operating day from the December timetable.
+  if (isDecemberShortLesson(earlierStartAt) && isDecemberShortLesson(laterStartAt)) return 0;
   if (isBeforeNewLessonPolicy(earlierStartAt) || isBeforeNewLessonPolicy(laterStartAt)) {
     return LEGACY_BREAK_MINUTES;
   }
@@ -468,7 +471,7 @@ export function conflictsWithRegularBookings(
 }
 
 /** The individually enabled 120-minute class is exempt from the 30-minute break rule.
- * Actual overlapping lesson time is always blocked. All other lesson pairs retain normal breaks.
+ * Actual overlapping lesson time is always blocked. Other pairs follow the date-specific break rule.
  */
 export const CONTINUOUS_120_BOOKING_TAG = "[연속 120분 수업]";
 
@@ -493,10 +496,9 @@ export function conflictsWithOneDayBlocks(
   continuous120 = false,
 ) {
   return blocks.some((block) => {
-    // Freewriting occupies the whole 12:00-14:00 interval, but a specially
-    // authorized 120-minute lesson may hand over exactly at noon.
+    // The occupied interval itself remains blocked even with no preparation gap.
     if (overlaps(candidateStartAt, candidateEndAt, block.start_at, block.end_at)) return true;
-    const actualPrep = continuous120 && block.class_kind === "freewriting" ? 0 : prepMinutes;
+    const actualPrep = isDecemberShortLesson(candidateStartAt) || (continuous120 && block.class_kind === "freewriting") ? 0 : prepMinutes;
     if (new Date(candidateEndAt).getTime() <= new Date(block.start_at).getTime()) {
       return minutesBetweenIso(candidateEndAt, block.start_at) < actualPrep;
     }
@@ -513,6 +515,7 @@ export function bookingBlockEndIso(startAt: string, lessonMinutes: unknown = DEF
 }
 
 export function bookingBlockEndIsoFromEnd(endAt: string) {
+  if (isDecemberShortLesson(endAt)) return endAt;
   const breakMinutes = isBeforeNewLessonPolicy(endAt) ? LEGACY_BREAK_MINUTES : BREAK_MINUTES;
   return addMinutesToIso(endAt, breakMinutes);
 }
