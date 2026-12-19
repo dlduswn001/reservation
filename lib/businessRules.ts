@@ -140,11 +140,23 @@ export function isOctoberTimetableDate(startAt: string) {
   return dateKeyInKst(new Date(startAt)) >= OCTOBER_TIMETABLE_START_DATE_KEY;
 }
 
+// Preserve the booked 14:40 lessons and their adjacent timetable on these two Saturdays.
+export function saturdayTime(dateKey: string, time: string) {
+  if (dateKey < "2027-01-02" || ["2027-01-09","2027-01-30"].includes(dateKey)) return time;
+  return time === "14:40" ? "14:10" : time === "16:30" ? "16:00" : time === "17:30" ? "17:00" : time;
+}
+
+function weekendMatch(startAt: string, weekday: string, time: string, choices: string[]) {
+  if (weekday !== "Sat") return choices.includes(time);
+  const key = dateKeyInKst(new Date(startAt));
+  return choices.some(choice => saturdayTime(key, choice) === time);
+}
+
 export function isLifestyleLessonSlot(startAt: string) {
   if (!isOctoberTimetableDate(startAt)) return false;
   const { weekday, hour, minute } = kstDateTimeParts(startAt);
   const time = minutesToTime(hour * 60 + minute);
-  if (["Sat", "Sun"].includes(weekday)) return WEEKEND_LIFESTYLE_START_TIMES.includes(time);
+  if (["Sat", "Sun"].includes(weekday)) return weekendMatch(startAt, weekday, time, WEEKEND_LIFESTYLE_START_TIMES);
   if (["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekday)) return WEEKDAY_LIFESTYLE_START_TIMES.includes(time);
   return false;
 }
@@ -173,7 +185,7 @@ export function isRegularLessonSlot(startAt: string) {
   const { weekday, hour, minute } = kstDateTimeParts(startAt);
   const time = minutesToTime(hour * 60 + minute);
   if (isDecemberSaturday1730(startAt) || isSundayEveningRegularSlot(startAt)) return true;
-  if (["Sat", "Sun"].includes(weekday)) return WEEKEND_REGULAR_START_TIMES.includes(time);
+  if (["Sat", "Sun"].includes(weekday)) return weekendMatch(startAt, weekday, time, WEEKEND_REGULAR_START_TIMES);
   if (["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekday)) return WEEKDAY_REGULAR_START_TIMES.includes(time);
   return false;
 }
@@ -184,7 +196,7 @@ export function isExtendedLessonSlot(startAt: string) {
   const { weekday, hour, minute } = kstDateTimeParts(startAt);
   const time = minutesToTime(hour * 60 + minute);
   if (["Wed", "Thu", "Fri"].includes(weekday)) return EXTENDED_WEEKDAY_START_TIMES.includes(time);
-  if (["Sat", "Sun"].includes(weekday)) return EXTENDED_WEEKEND_START_TIMES.includes(time);
+  if (["Sat", "Sun"].includes(weekday)) return weekendMatch(startAt, weekday, time, EXTENDED_WEEKEND_START_TIMES);
   return false;
 }
 
@@ -211,10 +223,8 @@ export function isRegularLessonSlotForStudent(startAt: string, lessonMinutes: un
   if (isDecemberSaturday1730(startAt) || isSundayEveningRegularSlot(startAt)) return true;
 
   if (["Sat", "Sun"].includes(weekday)) {
-    return (normalized === SHORT_LESSON_MINUTES
-      ? WEEKEND_REGULAR_START_TIMES_45
-      : WEEKEND_REGULAR_START_TIMES
-    ).includes(time);
+    return weekendMatch(startAt, weekday, time, normalized === SHORT_LESSON_MINUTES
+      ? WEEKEND_REGULAR_START_TIMES_45 : WEEKEND_REGULAR_START_TIMES);
   }
 
   if (["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekday)) {
@@ -638,7 +648,7 @@ export function buildTimetableSlots(startDateKey: string, weeks: number) {
       } else if (weekday === 0 || weekday === 6) {
         timeRows = [
           ...WEEKEND_ALL_TIMETABLE_START_TIMES.map((time) => ({
-            time,
+            time: weekday === 6 ? saturdayTime(dateKey, time) : time,
             minutes: WEEKEND_LIFESTYLE_START_TIMES.includes(time) ? shortMinutes : DEFAULT_LESSON_MINUTES,
           })),
           ...(weekday === 0 && dateKey >= "2026-12-01"
