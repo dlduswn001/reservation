@@ -185,7 +185,7 @@ export async function POST(request: Request) {
 
     // The 120-minute opt-in is *regular class only*; never admit lifestyle starts.
     if (isExtendedSelfBooking && !isLifestyleLessonSlot(slot.start_at) && !isExtendedLessonSlot(slot.start_at)) {
-      return NextResponse.json({ message: "120분 수업은 수~금 14·17·19시, 토·일 10·13·14시 40분에만 예약할 수 있습니다." }, { status: 400 });
+      return NextResponse.json({ message: "120분 정규수업은 시간표에 표시된 예약 가능 시간만 선택해 주세요." }, { status: 400 });
     }
 
     // There are no shared regular/lifestyle class start times.

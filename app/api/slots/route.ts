@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "../../../lib/supabaseAdmin";
 import {
   isLessonWithinOperatingHours,
   isExtendedLessonSlot,
+  saturdayTime,
   isDecemberSaturday1730,
   isSundayEveningRegularSlot,
   lessonEndIso,
@@ -454,7 +455,8 @@ export async function GET(request: Request) {
           times.push("17:30");
         }
       }
-      for (const time of times) {
+      for (const originalTime of times) {
+        const time = weekday === 6 ? saturdayTime(dateKey, originalTime) : originalTime;
         const [hour, minute] = time.split(":").map(Number);
         const startAt = kstDateTimeToIso(year, month, day, hour, minute);
         if (lessonMinutes === 120 && !isLifestyleLessonSlot(startAt) && !(extendedSelfBookingAllowed && isExtendedLessonSlot(startAt))) continue;
