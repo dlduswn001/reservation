@@ -42,6 +42,18 @@ export function isPrepaidPassBooking(booking: Pick<LessonBooking, "memo">): bool
 
 /** 수강생 직접 예약은 저장된 금액이 없을 때에도 예약 당시 수강생 유형으로 자동 산정합니다. */
 export function lessonFee(booking: Pick<LessonBooking, "memo">, tuition?: LessonTuition | null): number | null {
+  const memo = booking.memo || "";
+  if (/서평생활|필사생활|독서생활/.test(memo)) {
+    const charge = memo.match(/수강권\s*([\d.]+)회\s*차감/);
+    if (charge) {
+      if (tuition?.amount_krw != null && validTuitionAmount(tuition.amount_krw)) return tuition.amount_krw;
+      const credits = Number(charge[1]);
+      if (credits === 0) return 0;
+      if (credits === 0.5 && tuition?.student_minutes === 120) return 40000;
+      if (credits === 0.5 && tuition?.student_minutes === 90) return 32500;
+      if (credits === 1 && [45,60].includes(Number(tuition?.student_minutes))) return 40000;
+    }
+  }
   if (isPrepaidPassBooking(booking)) {
     const metadata = String(booking.memo || "");
     const memoLessonMinutes = Number(metadata.match(/(45|60|90|120)분 수업/)?.[1] ?? NaN);
@@ -105,4 +117,30 @@ export function monthlyLessonRevenue(
     .map(booking => seoulDayKey(booking.start_at))
     .filter(date => date.startsWith(month)))).sort();
   return dates.map(date => dailyLessonRevenue(bookings, tuitions, date));
+}
+
+type ClubEntry = {
+  status?: string;
+  credits_deducted?: number | string | null;
+  oneday_classes?: { class_kind?: string | null; start_at?: string; is_deleted?: boolean | null } | null;
+};
+
+// The club charges one short pass, half a 90-minute pass, or zero for a 120-minute pass.
+export function clubPassFee(entry: ClubEntry): number | null {
+  if (entry.oneday_classes?.class_kind !== "freewriting" || entry.oneday_classes.is_deleted ||
+      !["등록완료","입금완료","booked","confirmed"].includes(entry.status || "") ||
+      entry.credits_deducted == null) return null;
+  const credits = Number(entry.credits_deducted);
+  return credits === 1 ? 40000 : credits === 0.5 ? 32500 : credits === 0 ? 0 : null;
+}
+
+export function clubPassRevenue(entries: ClubEntry[], period: string) {
+  let total = 0, charged = 0;
+  for (const entry of entries) {
+    const start = entry.oneday_classes?.start_at;
+    if (!start || !seoulDayKey(start).startsWith(period)) continue;
+    const amount = clubPassFee(entry);
+    if (amount && amount > 0) { total += amount; charged++; }
+  }
+  return { total, charged };
 }

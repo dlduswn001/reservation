@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       supabase.from("available_slots").select("id, start_at, end_at, is_open, created_at").order("start_at", { ascending: true }),
       supabase.from("regular_bookings").select("id, student_id, slot_id, start_at, end_at, status, memo, created_at, students(name, phone_last4)").order("start_at", { ascending: true }),
       classesQuery,
-      supabase.from("oneday_bookings").select("id, class_id, student_name, phone_last4, people_count, is_regular_student, status, amount_due, created_at, oneday_classes(id, title, start_at, end_at)").order("created_at", { ascending: false }),
+      supabase.from("oneday_bookings").select("id, class_id, student_name, phone_last4, people_count, is_regular_student, status, amount_due, credits_deducted, created_at, oneday_classes(id, title, start_at, end_at, class_kind, is_deleted)").order("created_at", { ascending: false }),
       supabase.from("student_lesson_history").select("id, student_id, lesson_date, title, memo, created_at, students(name, phone_last4)").order("lesson_date", { ascending: false }),
       supabase.from("blocked_times").select("id, title, start_at, end_at, memo, created_at").order("start_at", { ascending: true }),
       supabase.rpc("munjang_admin_student_statuses"),

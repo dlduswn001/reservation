@@ -10,7 +10,7 @@ import BookingTuitionField from "./BookingTuitionField";
 import BlockedTimeTuitionField from "./BlockedTimeTuitionField";
 import { dailyManualLessonRevenue, monthlyManualLessonRevenue } from "../../lib/blockedTimeRevenue";
 import type { BlockedTimeTuition } from "../../lib/blockedTimeRevenue";
-import { dailyLessonRevenue, monthlyLessonRevenue, lessonFee } from "../../lib/bookingRevenue";
+import { clubPassFee, clubPassRevenue, dailyLessonRevenue, monthlyLessonRevenue, lessonFee } from "../../lib/bookingRevenue";
 import type { LessonTuition } from "../../lib/bookingRevenue";
 import Link from "next/link";
 import { getRegularPassPolicyStatus, PASS_POLICY_START_DATE_KEY, todayDateKeyInKst } from "../../lib/passPolicy";
@@ -144,6 +144,7 @@ type OneDayClass = {
 };
 
 type OneDayBooking = {
+  credits_deducted?: number | string | null;
   id: string;
   class_id?: string | null;
   student_name: string;
@@ -153,7 +154,7 @@ type OneDayBooking = {
   status?: string;
   amount_due?: number | null;
   created_at?: string;
-  oneday_classes?: { id?: string; title?: string; start_at?: string; end_at?: string } | null;
+  oneday_classes?: { class_kind?: string | null; is_deleted?: boolean | null; id?: string; title?: string; start_at?: string; end_at?: string } | null;
 };
 
 type StudentRegistration = {
@@ -309,7 +310,7 @@ function isActiveOneDayBooking(status?: string) {
 }
 
 function applicantSummary(bookings: OneDayBooking[]) {
-  const names = bookings.map(booking => booking.student_name || "이름 미등록");
+  const names = bookings.map(booking => `${booking.student_name || "이름 미등록"}${clubPassFee(booking) === null ? "" : ` (${clubPassFee(booking)?.toLocaleString("ko-KR")}원)`}`);
   return names.length ? `신청자 · ${names.join(", ")}` : "신청자 없음";
 }
 
@@ -1913,7 +1914,9 @@ export default function AdminPage() {
   const monthManualRevenue = monthlyManualLessonRevenue(
     overview?.blockedTimes || [], overview?.blockedTimeTuitions || [], homeMonthKey,
   );
-  const monthRevenueTotal = monthRevenueRows.reduce((sum, row) => sum + row.total, 0)
+  const selectedClub = clubPassRevenue(overview?.onedayBookings || [], homeSelectedDate);
+  const monthClub = clubPassRevenue(overview?.onedayBookings || [], homeMonthKey);
+  const monthRevenueTotal = monthClub.total + monthRevenueRows.reduce((sum, row) => sum + row.total, 0)
     + monthManualRevenue.reduce((sum, row) => sum + row.total, 0);
   const monthRevenueUnpriced = monthRevenueRows.reduce((sum, row) => sum + row.unpriced, 0)
     + monthManualRevenue.reduce((sum, row) => sum + row.unpriced, 0);
@@ -2120,7 +2123,7 @@ export default function AdminPage() {
                   <strong style={{ color: "#702638", fontSize: 21 }}>{monthRevenueTotal.toLocaleString("ko-KR")}원</strong>
                 </div>
                 <p className="small">
-                  {homeCalendarMonth.year}년 {homeCalendarMonth.month}월 수업일 기준 · 금액 미정 {monthRevenueUnpriced}건.
+                  {homeCalendarMonth.year}년 {homeCalendarMonth.month}월 수업일 기준 · 클럽 차감 {monthClub.total.toLocaleString("ko-KR")}원 포함 · 금액 미정 {monthRevenueUnpriced}건.
                   정규 예약과 금액을 입력한 직접 등록 수업 합계입니다. 실제 입금액과 다를 수 있습니다.
                 </p>
               </section>
@@ -2189,13 +2192,13 @@ export default function AdminPage() {
                     <div className="row" style={{ justifyContent: "space-between" }}>
                       <strong>선택한 날짜 수업 매출 합계</strong>
                       <strong style={{ color: "#702638", fontSize: 20 }}>
-                        {selectedRevenue.priced + selectedManualRevenue.entries
-                          ? (selectedRevenue.total + selectedManualRevenue.total).toLocaleString("ko-KR") + "원"
+                        {selectedRevenue.priced + selectedManualRevenue.entries + selectedClub.charged
+                          ? (selectedRevenue.total + selectedManualRevenue.total + selectedClub.total).toLocaleString("ko-KR") + "원"
                           : selectedRevenue.bookings ? "금액 미정" : "0원"}
                       </strong>
                     </div>
                     <p className="small" style={{ margin: "6px 0 0" }}>
-                      정규 {selectedRevenue.bookings}건 · 직접 입력 수업 {selectedManualRevenue.entries}건
+                      정규·생활 {selectedRevenue.bookings}건 · 클럽 차감 {selectedClub.charged}건 ({selectedClub.total.toLocaleString("ko-KR")}원) · 직접 입력 수업 {selectedManualRevenue.entries}건
                       {" · 금액 미정 " + (selectedRevenue.unpriced + selectedManualRevenue.unpriced) + "건"}
                       {" · 입금 확인 " + (selectedRevenue.confirmed + selectedManualRevenue.confirmed).toLocaleString("ko-KR") + "원"}
                     </p>
@@ -3072,6 +3075,7 @@ export default function AdminPage() {
                       <div><strong>{b.student_name}</strong>
                         <span>{b.people_count||1}명 · {onedayStatusLabel(b.status)}</span></div>
                       <p>연락처 끝 4자리: {b.phone_last4||"-"}</p>
+                      {clubPassFee(b) !== null && <p>수강권 {Number(b.credits_deducted)}회 차감 · 수강료 {clubPassFee(b)?.toLocaleString("ko-KR")}원</p>}
                       <div className="adminOneDayApplicantActions">
                         {["booked","입금대기","등록대기"].includes(String(b.status||"")) && (
                           <button type="button" onClick={()=>updateOneDayBookingStatus(b.id,"등록완료","등록 완료")}>등록 완료 처리</button>
