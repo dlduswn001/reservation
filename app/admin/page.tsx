@@ -1273,7 +1273,7 @@ export default function AdminPage() {
 
   async function addAdjustedSlot() {
     setMessage("");
-    const minutes = Number(adjustedLessonMinutes) === 45 ? 45 : Number(adjustedLessonMinutes) === 120 ? 120 : 90;
+    const minutes = Number(adjustedLessonMinutes) === 60 ? 60 : Number(adjustedLessonMinutes) === 120 ? 120 : 90;
     const adjustedEndAt = addMinutesToLocalDateTime(adjustedStartAt, minutes);
     if (!adjustedStartAt || !adjustedEndAt) {
       setMessage("조율 슬롯 시작 시간을 입력해 주세요.");
@@ -2357,7 +2357,7 @@ export default function AdminPage() {
                           onChange={e=>setLessonCredits(e.target.value)}/></div>
                       <div><label>수업 유형</label>
                         <select value={lessonDurationMinutes} onChange={e=>setLessonDurationMinutes(e.target.value)}>
-                          <option value="45">60분(11월까지 45분)</option><option value="90">90분</option><option value="120">120분</option>
+                          <option value="60">60분</option><option value="90">90분</option><option value="120">120분</option>
                         </select></div>
                     </div>
                     <label>수강권 등록일</label>
@@ -2510,7 +2510,7 @@ export default function AdminPage() {
                             <select value={edit.lesson_duration_minutes}
                               onChange={e=>setStudentEdits(current=>({
                                 ...current,[s.id]:{...edit,lesson_duration_minutes:e.target.value}}))}>
-                              <option value="45">60분(11월까지 45분)</option><option value="90">90분</option><option value="120">120분</option>
+                              {edit.lesson_duration_minutes==="45" && <option value="45">45분(기존)</option>}<option value="60">60분</option><option value="90">90분</option><option value="120">120분</option>
                             </select></div>
                         </div>
                         <label>수강권 등록일</label>
@@ -2806,12 +2806,12 @@ export default function AdminPage() {
                 <input type="datetime-local" value={adjustedStartAt} onChange={(e) => setAdjustedStartAt(e.target.value)} />
                 <label>조율할 수업 유형</label>
                 <select value={adjustedLessonMinutes} onChange={(e) => setAdjustedLessonMinutes(e.target.value)}>
-                  <option value="45">60분(11월까지 45분) 수업</option>
+                  <option value="60">60분 수업</option>
                   <option value="90">90분 수업</option>
                   <option value="120">120분 수업</option>
                 </select>
                 {adjustedStartAt && (
-                  <p className="small">예상 수업 시간: {adjustedStartAt.replace("T", " ")} - {addMinutesToLocalDateTime(adjustedStartAt, Number(adjustedLessonMinutes) === 45 ? 45 : Number(adjustedLessonMinutes) === 120 ? 120 : 90).replace("T", " ")}</p>
+                  <p className="small">예상 수업 시간: {adjustedStartAt.replace("T", " ")} - {addMinutesToLocalDateTime(adjustedStartAt, Number(adjustedLessonMinutes) === 60 ? 60 : Number(adjustedLessonMinutes) === 120 ? 120 : 90).replace("T", " ")}</p>
                 )}
                 <button onClick={addAdjustedSlot}>조율 슬롯 등록</button>
               </section>
@@ -2918,12 +2918,12 @@ export default function AdminPage() {
                 <input type="datetime-local" value={adminBookingStartAt} onChange={(e) => setAdminBookingStartAt(e.target.value)} />
                 <label>수업 길이</label>
                 <select value={adminBookingLessonMinutes} onChange={(e) => setAdminBookingLessonMinutes(e.target.value)}>
-                  <option value="45">60분(11월까지 45분) 수업</option>
+                  <option value="60">60분 수업</option>
                   <option value="90">90분 수업</option>
                   <option value="120">120분 수업</option>
                 </select>
                 {adminBookingStartAt && (
-                  <p className="small">예상 수업 시간: {adminBookingStartAt.replace("T", " ")} - {addMinutesToLocalDateTime(adminBookingStartAt, Number(adminBookingLessonMinutes) === 45 ? 45 : Number(adminBookingLessonMinutes) === 120 ? 120 : 90).replace("T", " ")}</p>
+                  <p className="small">예상 수업 시간: {adminBookingStartAt.replace("T", " ")} - {addMinutesToLocalDateTime(adminBookingStartAt, Number(adminBookingLessonMinutes) === 60 ? 60 : Number(adminBookingLessonMinutes) === 120 ? 120 : 90).replace("T", " ")}</p>
                 )}
                 <label className="checkboxLabel">
                   <input type="checkbox" checked={adminBookingDeductCredit} onChange={(e) => setAdminBookingDeductCredit(e.target.checked)} />
@@ -2986,7 +2986,7 @@ export default function AdminPage() {
                 </div>
                 <div className="item">
                   <strong>정규수업 운영</strong>
-                  <p className="small">수강생별 45분/90분/120분 수업 유형을 수강생 관리에서 지정합니다. 120분 수업은 관리자 직접 예약으로 운영합니다.</p>
+                  <p className="small">수강생별 60분/90분/120분 수업 유형을 수강생 관리에서 지정합니다. 120분 수업은 관리자 직접 예약으로 운영합니다.</p>
                 </div>
                 <div className="item">
                   <strong>스케줄 관리</strong>
