@@ -91,10 +91,10 @@ export function useStudentExtraClasses(student:Student|null,onChanged:()=>Promis
   },[studentId,refresh]);
 
   const studentMinutes=Number(student?.lesson_duration_minutes||0);
-  const creditCost=studentMinutes===120?0:studentMinutes===45?1:0.5;
+  const creditCost=studentMinutes===120?0:[45,60].includes(studentMinutes)?1:0.5;
   const entries=useMemo<ExtraClassSlot[]>(()=>{
     if(!student)return[];
-    const clubs=[45,90,120].includes(studentMinutes)?free.filter(c=>!isSchoolClosedLessonStart(c.start_at)).map(c=>{
+    const clubs=[45,60,90,120].includes(studentMinutes)?free.filter(c=>!isSchoolClosedLessonStart(c.start_at)).map(c=>{
       const mine=myClubBookings.find(b=>b.class_id===c.id&&b.status==="등록완료")
         || history.find(b=>b.class_id===c.id&&b.status==="등록완료");
       const closed=c.booked_count>=c.capacity||!isAtLeastThreeHoursBefore(c.start_at);
