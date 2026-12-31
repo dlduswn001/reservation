@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from "../../../../lib/supabaseAdmin";
 import { getErrorMessage, isMissingPassColumnError } from "../../../../lib/supabaseCompat";
 
 const STUDENT_BASE_SELECT = "id, name, phone_last4, lesson_credits, lesson_duration_minutes";
-const STUDENT_PASS_SELECT = `${STUDENT_BASE_SELECT}, pass_registered_at, pass_first_lesson_at, pass_expires_at, pass_extension_used, pass_extension_until, pass_extension_reason`;
+const STUDENT_PASS_SELECT = `${STUDENT_BASE_SELECT}, previous_pass_start, previous_pass_until, pass_registered_at, pass_first_lesson_at, pass_expires_at, pass_extension_used, pass_extension_until, pass_extension_reason`;
 const STUDENT_EXTENDED_SELECT = `${STUDENT_PASS_SELECT}, extended_self_booking_enabled`;
 
 export async function POST(request: Request) {

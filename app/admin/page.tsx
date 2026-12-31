@@ -29,7 +29,7 @@ type Student = {
   memo?: string;
   lesson_credits?: number;
   lesson_duration_minutes?: number;
-  pass_registered_at?: string | null;
+  previous_pass_start?: string | null; previous_pass_until?: string | null; pass_registered_at?: string | null;
   pass_first_lesson_at?: string | null;
   pass_expires_at?: string | null;
   pass_extension_used?: boolean | null;
@@ -254,7 +254,7 @@ function defaultPassRegisteredAtForNewStudent() {
 function passPolicySummary(student: Student) {
   const status = getRegularPassPolicyStatus(student);
   if (!status.applies) return "2026년 7월 이전 기존 수강권 · 별도 적용";
-  if (!status.firstLessonAt) return "첫 수업일 대기 · 첫 예약 수업일부터 10주";
+  if (!status.firstLessonAt) return "사용 시작 전 · 첫 수업일부터 10주";
   const leftText = typeof status.daysLeft === "number"
     ? status.daysLeft < 0 ? `${Math.abs(status.daysLeft)}일 지남` : `${status.daysLeft}일 남음`
     : "";
@@ -2452,7 +2452,8 @@ export default function AdminPage() {
                           <div className="wide"><span>전체 휴대폰 번호</span><strong>{s.phone_number || "미등록 · 정보 수정에서 등록"}</strong></div>
                           <div className="wide"><span>마지막 완료 수업</span><strong>{s.last_attended_at?formatDateOnly(s.last_attended_at):"수업 기록 없음"}</strong></div>
                           <div className="wide"><span>수강권 등록일</span><strong>{s.pass_registered_at || "미등록"}</strong></div>
-                          <div className="wide"><span>사용기간</span><strong>{passPolicySummary(s)}</strong></div>
+                          {s.previous_pass_until && <div className="wide"><span>기존 수강권</span><strong>{s.previous_pass_start} ~ {s.previous_pass_until}</strong></div>}
+                          <div className="wide"><span>{s.previous_pass_until ? "재등록 수강권" : "사용기간"}</span><strong>{passPolicySummary(s)}</strong></div>
                         </div>
                         <button type="button" className="adminRecordLink" onClick={()=>openStudentHistory(s.id)}>
                           기존 수강 기록 확인 <ChevronRight size={18}/>
@@ -2534,7 +2535,7 @@ export default function AdminPage() {
                     <div><p className="adminEyebrow">정규수강생</p><h2>수강권 재등록</h2></div>
                     <span>{selectedStudent.name}</span>
                   </div>
-                  <p className="small">재등록 시 새 수강권의 사용기간이 다시 시작됩니다. 재등록 후 첫 예약 수업일로부터 10주이며, 이미 예약한 수업이 있다면 가장 이른 수업일부터 계산합니다. 결제금액과 충전 횟수는 월별 매출에 기록됩니다.</p>
+                  <p className="small">기존 수강권으로 예약한 수업은 기존 기간에 포함됩니다. 새 수강권은 새로 예약한 첫 수업일부터 10주간 유효합니다. 결제금액과 충전 횟수는 월별 매출에 기록됩니다.</p>
                   <div className="adminStudentFormPair">
                     <div><label>재등록일</label><input type="date" value={renewalDate}
                       onChange={e=>setRenewalDate(e.target.value)}/></div>

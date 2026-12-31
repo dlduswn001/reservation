@@ -12,7 +12,7 @@ type Student = {
   phone_last4: string;
   lesson_credits?: number;
   lesson_duration_minutes?: number;
-  pass_registered_at?: string | null;
+  previous_pass_start?: string | null; previous_pass_until?: string | null; pass_registered_at?: string | null;
   pass_first_lesson_at?: string | null;
   pass_expires_at?: string | null;
   pass_extension_used?: boolean | null;
@@ -68,7 +68,7 @@ export default function PassesPage() {
         <>
           <p className="studioPassLabel">{student.name}님의 수강권</p>
           <section className="studioTicketCard" aria-label="보유 중인 정규수강권">
-            <span className="studioTicketStatus">사용 중</span>
+            <span className="studioTicketStatus">{pass?.applies && !pass.firstLessonAt ? "사용 시작 전" : "사용 중"}</span>
             <span className="studioTicketType">문장학교 · 1:1 글쓰기</span>
             <h2>{durationName} 정규수강권</h2>
             <p>나만의 문장을 쓰는 시간</p>
@@ -79,11 +79,16 @@ export default function PassesPage() {
           </section>
 
           <section className="studioSection studioPassDetails">
-            <h2>수강권 이용 정보</h2>
+            <h2>{student.previous_pass_until ? "수강권별 사용기간" : "수강권 이용 정보"}</h2>
+            {student.previous_pass_until && <>
+              <p><strong>기존 수강권</strong></p>
+              <p>{student.previous_pass_start} ~ {student.previous_pass_until}</p>
+              <p><strong>재등록 수강권</strong></p>
+            </>}
             <div className="studioDetailRows">
               <div><span>수업 길이</span><strong>{durationName}</strong></div>
-              <div><span>첫 수업일</span><strong>{pass?.applies ? (pass.firstLessonAt || "첫 예약 후 산정") : "정책 적용 전"}</strong></div>
-              <div><span>사용기한</span><strong>{pass?.applies ? (pass.expiresAt || "첫 수업일 기준") : "정책 적용 전"}</strong></div>
+              <div><span>첫 수업일</span><strong>{pass?.applies ? (pass.firstLessonAt || "사용 시작 전") : "정책 적용 전"}</strong></div>
+              <div><span>사용기한</span><strong>{pass?.applies ? (pass.expiresAt || "첫 수업일부터 10주") : "정책 적용 전"}</strong></div>
             </div>
             <p className="studioFootnote">4회 정규수강권은 첫 수업일부터 10주 동안 사용할 수 있습니다. 수강권 연장은 관리자에게 문의해 주세요.</p>
           </section>

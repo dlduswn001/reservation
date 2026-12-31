@@ -6,7 +6,7 @@ import BottomNav from "../components/BottomNav";
 import { disconnectPushOnLogout } from "../../lib/pushClient";
 import { getRegularPassPolicyStatus } from "../../lib/passPolicy";
 
-type Student = { id: string; name: string; phone_last4: string; lesson_credits?: number; lesson_duration_minutes?: number; pass_registered_at?: string | null; pass_first_lesson_at?: string | null; pass_expires_at?: string | null; pass_extension_used?: boolean | null; pass_extension_until?: string | null; pass_extension_reason?: string | null };
+type Student = { id: string; name: string; phone_last4: string; lesson_credits?: number; lesson_duration_minutes?: number; previous_pass_start?: string | null; previous_pass_until?: string | null; pass_registered_at?: string | null; pass_first_lesson_at?: string | null; pass_expires_at?: string | null; pass_extension_used?: boolean | null; pass_extension_until?: string | null; pass_extension_reason?: string | null };
 type OneDayBooking = {
   status?: string;
   amount_due?: number | null;
@@ -170,9 +170,10 @@ export default function ProfilePage() {
               }
               return (
                 <>
-                  <div className="profileLine"><span>수강권 등록일</span><strong>{passStatus.registeredAt || "-"}</strong></div>
-                  <div className="profileLine"><span>첫 수업일</span><strong>{passStatus.firstLessonAt || "예약 후 자동 등록"}</strong></div>
-                  <div className="profileLine"><span>사용기한</span><strong className={passStatus.expired ? "mutedStrong" : passStatus.expiringSoon ? "greenStrong" : ""}>{passStatus.expiresAt || "첫 수업일 기준 산정"}</strong></div>
+                  <div className="profileLine"><span>{student.previous_pass_until ? "재등록일" : "수강권 등록일"}</span><strong>{passStatus.registeredAt || "-"}</strong></div>
+                  {student.previous_pass_until && <div className="profileLine"><span>기존 수강권</span><strong>{student.previous_pass_start} ~ {student.previous_pass_until}</strong></div>}
+                  <div className="profileLine"><span>{student.previous_pass_until ? "새 수강권 첫 수업일" : "첫 수업일"}</span><strong>{passStatus.firstLessonAt || "사용 시작 전"}</strong></div>
+                  <div className="profileLine"><span>사용기한</span><strong className={passStatus.expired ? "mutedStrong" : passStatus.expiringSoon ? "greenStrong" : ""}>{passStatus.expiresAt || "첫 수업일부터 10주"}</strong></div>
                   <p className="small">8월 1일 이후 결제 및 재등록한 4회 수강권은 첫 수업일로부터 10주 이내 사용을 안내드립니다. 필요 시 관리자 판단에 따라 1주 단위로 연장할 수 있습니다.</p>
                 </>
               );
